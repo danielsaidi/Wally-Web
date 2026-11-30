@@ -10,9 +10,11 @@
   --bg-texture: #{'url("/assets/bg/leather.jpg")'};
   --bg-texture-overlay: #0005;
 
-  --bg: #000;
-  --header-bg: #000e;
-  --footer-bg: #000a;
+  // Background. An off-black that the header, footer and dark text derive
+  // from. color-mix() is interpolated for the same Ruby Sass reason as above.
+  --bg: #151311;
+  --header-bg: #{"color-mix(in srgb, var(--bg) 93%, transparent)"};
+  --footer-bg: #{"color-mix(in srgb, var(--bg) 67%, transparent)"};
 
   // Foreground
   --text: #fff;
@@ -28,9 +30,19 @@
   --tag-border: #fff5;
 }
 
+// Let the leather texture scroll with the page and fade out over its first
+// 1000px, instead of covering the whole viewport.
+html::before {
+  position: absolute;
+  bottom: auto;
+  height: 1000px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+  mask-image: linear-gradient(to bottom, #000, transparent);
+}
+
 h1, header .brand {
   font-family: "Pacifico";
-  font-weight: 400;
+  font-weight: normal !important;
 }
 
 h1 {
@@ -80,10 +92,14 @@ section.showcase::before {
   content: none;  // Remove glow
 }
 
+section.showcase {
+  background: none !important;
+}
+
 a.cta {
   background-color: white;
-  color: black !important;
-  border-color: black;
+  color: var(--bg) !important;
+  border-color: var(--bg);
 }
 
 
@@ -100,6 +116,6 @@ a.cta {
 
 .tag.releases {
   background-color: white;
-  color: black;
+  color: var(--bg);
   border: none;
 }
