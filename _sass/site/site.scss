@@ -40,13 +40,9 @@ html::before {
   mask-image: linear-gradient(to bottom, #000, transparent);
 }
 
-h1, header .brand {
+section.hero h1, header .brand {
   font-family: "Pacifico";
   font-weight: normal !important;
-}
-
-h1 {
-  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
 }
 
 section.hero h1 {
@@ -100,6 +96,19 @@ a.cta {
   background-color: white;
   color: var(--bg) !important;
   border-color: var(--bg);
+}
+
+
+// Search box
+
+.search-box {
+  color: var(--text);
+  color-scheme: dark; // Light clear button
+
+  &::placeholder {
+    color: var(--text-secondary);
+    opacity: var(--opacity-secondary);
+  }
 }
 
 
