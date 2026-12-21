@@ -4,29 +4,55 @@
   Parameters:
   - item:        The item to show (eyebrow, title/name, text, image, url, url_appstore).
   - button-text: Optional text for the "Read More" button.
-  - image-show:  Optional `top` or `bottom`, to only show that part of the image,
+  - split-image-show:  Optional `top` or `bottom`, to only show that part of the image,
                  like a device slid into a slit. Can also be set on the item.
                  The full image is shown if omitted.
-  - image-show-ratio: Optional 0-100, how much of the image's height to show
-                 with `image-show`. Can also be set on the item. Defaults to 60.
+  - split-image-show-ratio: Optional 0-100, how much of the image's height to show
+                 with `split-image-show`. Can also be set on the item. Defaults to 60.
   - image-bounce-on-appear: Optional, `true` to bounce the image out of the slit
                  and back once when the item appears. Can also be set on the item.
+  - show-icon:   Optional, `true` to show the item's `icon` before the eyebrow and
+                 title, as tall as they are. Can also be set on the item.
+  - icon-when-stacked: Optional, `true` to move the item's `icon` from the image
+                 to the title when the split is stacked on narrow screens, like
+                 with `show-icon`. Use it when the image is the icon itself, which
+                 is too large when stacked. Can also be set on the item.
+  - eyebrow:     Optional eyebrow, instead of the item's own (e.g. a step number).
+  - show-platforms: Optional, `true` to show a badge for each of the item's
+                 `platforms` (`ios`, `android`) under the text.
+
+  The image can be an icon name instead of a path (no "/", e.g. `ph:storefront-light`,
+  see https://icon-sets.iconify.design): it is then drawn large in a glass panel.
 {% endcomment %}
 {% assign _item = include.item %}
-{% assign _show = include.image-show | default: _item.image-show %}
-{% assign _show_ratio = include.image-show-ratio | default: _item.image-show-ratio %}
+{% assign _show = include.split-image-show | default: _item.split-image-show %}
+{% assign _show_ratio = include.split-image-show-ratio | default: _item.split-image-show-ratio %}
 {% assign _bounce_on_appear = include.image-bounce-on-appear | default: _item.image-bounce-on-appear %}
+{% assign _show_icon = include.show-icon | default: _item.show-icon %}
+{% assign _icon_when_stacked = include.icon-when-stacked | default: _item.icon-when-stacked %}
+{% if _icon_when_stacked and _item.icon %}{% assign _show_icon = true %}{% endif %}
 {% assign _image = _item.split-image | default: _item.image | default: _item.icon %}
-<div class="split-container slide-in">
+{% assign _eyebrow = include.eyebrow | default: _item.eyebrow %}
+{% unless _image contains "/" %}{% assign _image_icon = _image %}{% endunless %}
+<div class="split-container slide-in{% if _icon_when_stacked and _item.icon %} icon-when-stacked{% endif %}">
   <div>
-    {% if _item.eyebrow %}
-    <p class="eyebrow">{{ _item.eyebrow }}</p>
-    {% endif %}
     {% assign item_title = _item.title | default: _item.name %}
+    {% if _show_icon and _item.icon %}
+    {% include kankoda/components/product-list-header icon=_item.icon eyebrow=_eyebrow title=item_title %}
+    {% else %}
+    {% if _eyebrow %}
+    <p class="eyebrow">{{ _eyebrow }}</p>
+    {% endif %}
     <h2 id="{{ item_title | slugify }}">{{ item_title }}</h2>
+    {% endif %}
     <p>{{ _item.text }}</p>
+    {% if include.show-platforms and _item.platforms %}
+    {% include kankoda/components/platform-badges platforms=_item.platforms size="medium" %}
+    {% endif %}
   </div>
-  {% if _show %}
+  {% if _image_icon %}
+  <figure class="split-icon glass" aria-hidden="true">{% include kankoda/components/icon name=_image_icon %}</figure>
+  {% elsif _show %}
   <figure class="split-media show-{{ _show }}{% if _bounce_on_appear %} bounce-on-appear{% endif %}"{% if _show_ratio %} style="--split-show-track: {{ _show_ratio | divided_by: 100.0 }}fr"{% endif %}>
     <img src="{{ _image }}" alt="{{ item_title }}" />
     <hr aria-hidden="true" />
